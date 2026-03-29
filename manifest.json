@@ -1,0 +1,71 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "1.0.0",
+  "id": "a3f2c8d1-4e7b-4a9c-8f2e-1b6d5e3c9a0f",
+  "packageName": "com.messy-markbook.teams",
+  "developer": {
+    "name": "Messy Markbook",
+    "websiteUrl": "https://jcassar88.github.io/messymarksbookteams",
+    "privacyUrl": "https://jcassar88.github.io/messymarksbookteams/privacy",
+    "termsOfUseUrl": "https://jcassar88.github.io/messymarksbookteams/terms"
+  },
+  "name": {
+    "short": "Messy Markbook",
+    "full": "Messy Markbook \u2014 Participation Tracker"
+  },
+  "description": {
+    "short": "Track student participation and engagement in real time.",
+    "full": "Messy Markbook is a digital clipboard for teachers, inspired by Doug Lemov's participation tracking techniques. Mark cold calls, volunteer answers, mini whiteboard responses, written work checks, and praise \u2014 then monitor coverage and engagement across lessons over time. Based on David Didau's 'messy markbook' approach from Learningspy.co.uk."
+  },
+  "icons": {
+    "color": "icon-color.png",
+    "outline": "icon-outline.png"
+  },
+  "accentColor": "#1a1a2e",
+  "staticTabs": [
+    {
+      "entityId": "markbook-main",
+      "name": "Markbook",
+      "contentUrl": "https://jcassar88.github.io/messymarksbookteams/messy-markbook.html",
+      "websiteUrl": "https://jcassar88.github.io/messymarksbookteams/messy-markbook.html",
+      "scopes": [
+        "personal",
+        "groupchat",
+        "team"
+      ]
+    }
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://jcassar88.github.io/messymarksbookteams/config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupchat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab",
+        "meetingChatTab",
+        "meetingSidePanel",
+        "meetingStage"
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "jcassar88.github.io"
+  ],
+  "showLoadingIndicator": false,
+  "isFullScreen": false,
+  "defaultBlockUntilAdminAction": false,
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": []
+    }
+  }
+}

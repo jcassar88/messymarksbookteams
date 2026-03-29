@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messy Markbook — Configure</title>
+  <script src="https://res.cdn.office.net/teams-js/2.22.0/js/MicrosoftTeams.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #faf8f2;
+      background-image: repeating-linear-gradient(transparent, transparent 27px, #d4c9a8 27px, #d4c9a8 28px);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 6px;
+      padding: 28px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 2px 4px 16px rgba(0,0,0,0.12);
+    }
+    h1 {
+      font-family: 'Caveat', cursive;
+      font-size: 28px;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+    p {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    label {
+      font-family: 'Caveat', cursive;
+      font-size: 17px;
+      display: block;
+      margin-bottom: 6px;
+      color: #444;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d4c9a8;
+      border-radius: 4px;
+      font-family: 'Caveat', cursive;
+      font-size: 16px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #457b9d; box-shadow: 0 0 0 2px rgba(69,123,157,0.15); }
+    .status {
+      font-family: 'Caveat', cursive;
+      font-size: 15px;
+      color: #2d6a4f;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>✏️ Messy Markbook</h1>
+  <p>Configure this tab for your channel. You can change these settings later by right-clicking the tab.</p>
+
+  <label>Tab name (shown in channel)</label>
+  <input type="text" id="tab-name" value="Messy Markbook" maxlength="40">
+
+  <label>Default layout</label>
+  <select id="default-layout">
+    <option value="auto">Auto grid</option>
+    <option value="list" selected>Alphabetical list</option>
+    <option value="seat">Seating plan (6 cols)</option>
+  </select>
+
+  <label>Class name (optional)</label>
+  <input type="text" id="class-name" placeholder="e.g. Year 10 English — Period 3">
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+  microsoftTeams.app.initialize().then(() => {
+    microsoftTeams.pages.config.registerOnSaveHandler((saveEvent) => {
+      const tabName    = document.getElementById('tab-name').value.trim() || 'Messy Markbook';
+      const layout     = document.getElementById('default-layout').value;
+      const className  = document.getElementById('class-name').value.trim();
+
+      const params = new URLSearchParams({ layout, className });
+      const contentUrl = `https://jcassar88.github.io/messymarksbookteams/messy-markbook.html?${params}`;
+
+      microsoftTeams.pages.config.setConfig({
+        suggestedDisplayName: tabName,
+        contentUrl,
+        websiteUrl: contentUrl,
+        entityId: 'markbook-' + Date.now(),
+      });
+
+      saveEvent.notifySuccess();
+    });
+
+    // Watch inputs to enable Save button
+    ['tab-name', 'default-layout', 'class-name'].forEach(id => {
+      document.getElementById(id).addEventListener('input', validate);
+    });
+
+    validate();
+  });
+
+  function validate() {
+    const name = document.getElementById('tab-name').value.trim();
+    const valid = name.length > 0;
+    microsoftTeams.pages.config.setValidityState(valid);
+    document.getElementById('status').textContent = valid ? '✓ Ready to save' : 'Please enter a tab name';
+  }
+</script>
+</body>
+</html>

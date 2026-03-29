@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messy Markbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #faf8f2;
+    --paper-dark: #f0ece0;
+    --ruled: #d4c9a8;
+    --accent: #c84b31;
+    --accent2: #2d6a4f;
+    --accent3: #e9c46a;
+    --accent4: #457b9d;
+    --cold-call: #c84b31;
+    --volunteer: #2d6a4f;
+    --whiteboard: #457b9d;
+    --written: #7b2d8b;
+    --praise: #c9851a;
+    --highlight-none: transparent;
+    --card-shadow: 2px 3px 8px rgba(0,0,0,0.12);
+    --font-hand: 'Caveat', cursive;
+    --font-ui: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        var(--ruled) 27px,
+        var(--ruled) 28px
+      );
+    background-attachment: fixed;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+
+  .header-title {
+    font-family: var(--font-hand);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-title .pencil { font-size: 22px; }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .lesson-label {
+    font-family: var(--font-hand);
+    font-size: 16px;
+    opacity: 0.8;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    padding-bottom: 2px;
+  }
+
+  .btn {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.4);
+    color: var(--paper);
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+  .btn-accent {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-accent:hover { background: #a83a22; }
+
+  .btn-success {
+    background: var(--accent2);
+    color: white;
+  }
+  .btn-success:hover { background: #1f5438; }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    background: var(--paper-dark);
+    border-bottom: 2px solid var(--ruled);
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-label {
+    font-family: var(--font-hand);
+    font-size: 15px;
+    color: #666;
+    margin-right: 4px;
+  }
+
+  .mark-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 2px solid transparent;
+    font-family: var(--font-hand);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    opacity: 0.7;
+  }
+
+  .mark-btn:hover { opacity: 1; transform: translateY(-1px); }
+  .mark-btn.active { opacity: 1; transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+
+  .mark-btn[data-type="cold_call"] { background: #fde8e3; border-color: var(--cold-call); color: var(--cold-call); }
+  .mark-btn[data-type="cold_call"].active { background: var(--cold-call); color: white; }
+
+  .mark-btn[data-type="volunteer"] { background: #e3f2eb; border-color: var(--volunteer); color: var(--volunteer); }
+  .mark-btn[data-type="volunteer"].active { background: var(--volunteer); color: white; }
+
+  .mark-btn[data-type="whiteboard"] { background: #e3eef5; border-color: var(--whiteboard); color: var(--whiteboard); }
+  .mark-btn[data-type="whiteboard"].active { background: var(--whiteboard); color: white; }
+
+  .mark-btn[data-type="written"] { background: #f0e3f5; border-color: var(--written); color: var(--written); }
+  .mark-btn[data-type="written"].active { background: var(--written); color: white; }
+
+  .mark-btn[data-type="praise"] { background: #fdf3e3; border-color: var(--praise); color: var(--praise); }
+  .mark-btn[data-type="praise"].active { background: var(--praise); color: white; }
+
+  .mark-btn[data-type="erase"] { background: #eee; border-color: #999; color: #555; }
+  .mark-btn[data-type="erase"].active { background: #666; color: white; }
+
+  .toolbar-divider {
+    width: 1px;
+    height: 28px;
+    background: var(--ruled);
+    margin: 0 4px;
+  }
+
+  .session-select {
+    font-family: var(--font-hand);
+    font-size: 15px;
+    padding: 4px 10px;
+    border: 1px solid var(--ruled);
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: flex;
+    gap: 0;
+    min-height: calc(100vh - 100px);
+  }
+
+  /* ── CLASS GRID ── */
+  .grid-area {
+    flex: 1;
+    padding: 20px;
+  }
+
+  .grid-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .grid-title {
+    font-family: var(--font-hand);
+    font-size: 20px;
+    color: #555;
+  }
+
+  .grid-layout-btns {
+    display: flex;
+    gap: 4px;
+  }
+
+  .layout-btn {
+    background: white;
+    border: 1px solid var(--ruled);
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #888;
+    transition: all 0.15s;
+  }
+  .layout-btn.active, .layout-btn:hover {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+
+  /* Student grid */
+  #student-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+  }
+
+  #student-grid.list-view {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+
+  /* Student card */
+  .student-card {
+    background: white;
+    border-radius: 3px;
+    border: 1px solid var(--ruled);
+    box-shadow: var(--card-shadow);
+    padding: 10px 10px 8px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.12s, box-shadow 0.12s;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    user-select: none;
+  }
+
+  .student-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-top, transparent);
+    border-radius: 3px 3px 0 0;
+    transition: background 0.2s;
+  }
+
+  .student-card:hover {
+    transform: translateY(-2px) rotate(0.3deg);
+    box-shadow: 3px 5px 14px rgba(0,0,0,0.15);
+  }
+
+  .student-card.has-marks::before {
+    background: var(--card-top);
+  }
+
+  .student-name {
+    font-family: var(--font-hand);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  .student-seat {
+    font-size: 10px;
+    color: #aaa;
+    position: absolute;
+    top: 6px;
+    right: 8px;
+  }
+
+  /* Mark dots area */
+  .marks-area {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-content: flex-start;
+    min-height: 40px;
+  }
+
+  .mark-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: white;
+    font-weight: 700;
+    font-family: var(--font-hand);
+    cursor: default;
+    position: relative;
+  }
+
+  .mark-dot[data-type="cold_call"] { background: var(--cold-call); }
+  .mark-dot[data-type="volunteer"] { background: var(--volunteer); }
+  .mark-dot[data-type="whiteboard"] { background: var(--whiteboard); }
+  .mark-dot[data-type="written"] { background: var(--written); }
+  .mark-dot[data-type="praise"] { background: var(--praise); }
+
+  .mark-dot .tooltip {
+    display: none;
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: white;
+    font-size: 10px;
+    white-space: nowrap;
+    padding: 3px 6px;
+    border-radius: 3px;
+    font-family: var(--font-ui);
+    z-index: 10;
+    pointer-events: none;
+  }
+  .mark-dot:hover .tooltip { display: block; }
+
+  /* Session tally bar */
+  .tally-bar {
+    display: flex;
+    gap: 1px;
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+
+  .tally-segment {
+    height: 100%;
+    min-width: 4px;
+  }
+
+  /* engagement score */
+  .engagement-score {
+    font-family: var(--font-hand);
+    font-size: 12px;
+    color: #aaa;
+    text-align: right;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 280px;
+    background: var(--paper-dark);
+    border-left: 2px solid var(--ruled);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    max-height: calc(100vh - 100px);
+    position: sticky;
+    top: 100px;
+  }
+
+  .sidebar-section {
+    background: white;
+    border-radius: 4px;
+    border: 1px solid var(--ruled);
+    padding: 12px;
+    box-shadow: 1px 2px 5px rgba(0,0,0,0.06);
+  }
+
+  .sidebar-section h3 {
+    font-family: var(--font-hand);
+    font-size: 18px;
+    color: var(--ink);
+    border-bottom: 1px solid var(--ruled);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+
+  /* class stats */
+  .stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 13px;
+    border-bottom: 1px dotted var(--ruled);
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+
+  .stat-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #555;
+  }
+
+  .stat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .stat-val {
+    font-family: var(--font-hand);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  /* Untouched students */
+  .untouched-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .untouched-chip {
+    font-family: var(--font-hand);
+    font-size: 14px;
+    background: #fde8e3;
+    color: var(--accent);
+    border: 1px solid #f5c4bb;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  /* History chart */
+  .history-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 60px;
+    margin-top: 6px;
+  }
+
+  .history-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .history-bar {
+    width: 100%;
+    background: var(--accent4);
+    border-radius: 2px 2px 0 0;
+    min-height: 2px;
+    transition: height 0.3s;
+  }
+
+  .history-bar-label {
+    font-size: 9px;
+    color: #aaa;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  /* Notes area */
+  .notes-input {
+    width: 100%;
+    font-family: var(--font-hand);
+    font-size: 15px;
+    border: none;
+    background: transparent;
+    resize: none;
+    color: var(--ink);
+    line-height: 28px;
+    background-image: repeating-linear-gradient(
+      transparent, transparent 27px,
+      var(--ruled) 27px, var(--ruled) 28px
+    );
+    min-height: 84px;
+    outline: none;
+  }
+
+  /* ── MODALS ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 24px;
+    width: 90%;
+    max-width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    background-image: repeating-linear-gradient(
+      transparent, transparent 27px,
+      var(--ruled) 27px, var(--ruled) 28px
+    );
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: translateY(20px) scale(0.97); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
+  .modal h2 {
+    font-family: var(--font-hand);
+    font-size: 26px;
+    margin-bottom: 16px;
+  }
+
+  .modal label {
+    font-family: var(--font-hand);
+    font-size: 16px;
+    display: block;
+    margin-bottom: 4px;
+    color: #555;
+  }
+
+  .modal input, .modal textarea, .modal select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--ruled);
+    border-radius: 4px;
+    font-family: var(--font-hand);
+    font-size: 15px;
+    background: white;
+    margin-bottom: 12px;
+    outline: none;
+  }
+
+  .modal input:focus, .modal textarea:focus {
+    border-color: var(--accent4);
+    box-shadow: 0 0 0 2px rgba(69,123,157,0.15);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+
+  .btn-grey {
+    background: #eee;
+    color: #555;
+    border: none;
+  }
+  .btn-grey:hover { background: #ddd; }
+
+  /* Student detail modal */
+  .student-history {
+    margin-top: 10px;
+  }
+
+  .session-entry {
+    border-left: 3px solid var(--ruled);
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .session-entry-date {
+    font-family: var(--font-hand);
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 4px;
+  }
+
+  .session-entry-marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  .mark-pill {
+    font-family: var(--font-hand);
+    font-size: 13px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: white;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-hand);
+    font-size: 13px;
+    color: #555;
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--ink);
+    color: white;
+    font-family: var(--font-hand);
+    font-size: 16px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    z-index: 300;
+    transition: transform 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── IMPORT AREA ── */
+  .import-area {
+    border: 2px dashed var(--ruled);
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.5);
+    margin-bottom: 12px;
+  }
+
+  .import-area:hover { border-color: var(--accent4); background: rgba(69,123,157,0.05); }
+
+  .import-area p { font-family: var(--font-hand); font-size: 15px; color: #888; }
+
+  /* Progress ring */
+  .progress-ring { position: absolute; bottom: 6px; right: 8px; }
+
+  /* Heat overlay */
+  .student-card.heat-0 { border-top: 3px solid #e8e8e8; }
+  .student-card.heat-1 { border-top: 3px solid #fee8c8; }
+  .student-card.heat-2 { border-top: 3px solid #fdbb84; }
+  .student-card.heat-3 { border-top: 3px solid #fc8d59; }
+  .student-card.heat-4 { border-top: 3px solid #e34a33; }
+  .student-card.heat-5 { border-top: 3px solid #b30000; }
+
+  /* New session pulse */
+  @keyframes newMark {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+  .mark-dot.new { animation: newMark 0.3s ease; }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .sidebar { display: none; }
+    .main { flex-direction: column; }
+    .toolbar { overflow-x: auto; flex-wrap: nowrap; }
+  }
+
+  /* Random-ish rotation for cards */
+  .student-card:nth-child(3n) { transform: rotate(-0.4deg); }
+  .student-card:nth-child(3n):hover { transform: rotate(0) translateY(-2px); }
+  .student-card:nth-child(5n) { transform: rotate(0.5deg); }
+  .student-card:nth-child(5n):hover { transform: rotate(0) translateY(-2px); }
+
+  /* Tape effect on cards */
+  .student-card::after {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 10px;
+    background: rgba(233,196,106,0.5);
+    border-radius: 1px;
+    display: none;
+  }
+
+  /* Empty state */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #bbb;
+  }
+
+  .empty-state h3 {
+    font-family: var(--font-hand);
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+
+  .empty-state p {
+    font-family: var(--font-hand);
+    font-size: 16px;
+  }
+
+  /* CSV sample */
+  .csv-sample {
+    font-family: monospace;
+    font-size: 12px;
+    background: #f5f5f5;
+    padding: 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    color: #555;
+  }
+
+  /* Tabs */
+  .modal-tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--ruled);
+  }
+
+  .modal-tab {
+    font-family: var(--font-hand);
+    font-size: 16px;
+    padding: 6px 14px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #888;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+  }
+
+  .modal-tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .name-list-input {
+    width: 100%;
+    font-family: var(--font-hand);
+    font-size: 14px;
+    padding: 8px;
+    border: 1px solid var(--ruled);
+    border-radius: 4px;
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  /* Export */
+  .export-preview {
+    background: white;
+    border: 1px solid var(--ruled);
+    border-radius: 4px;
+    padding: 10px;
+    font-family: var(--font-hand);
+    font-size: 13px;
+    max-height: 200px;
+    overflow-y: auto;
+    color: #555;
+    white-space: pre-wrap;
+  }
+
+  /* Coverage indicator */
+  .coverage-bar {
+    height: 6px;
+    background: #eee;
+    border-radius: 3px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+
+  .coverage-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent4));
+    border-radius: 3px;
+    transition: width 0.4s;
+  }
+
+  .coverage-text {
+    font-family: var(--font-hand);
+    font-size: 13px;
+    color: #888;
+    margin-top: 4px;
+  }
+
+  /* Seat grid mode */
+  #student-grid.seat-view {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 900px) {
+    #student-grid.seat-view { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-title">
+    <span class="pencil">✏️</span>
+    Messy Markbook
+  </div>
+  <div class="header-controls">
+    <span class="lesson-label" id="lesson-title-display">No class loaded</span>
+    <button class="btn btn-outline" onclick="openSetupModal()">⚙ Setup Class</button>
+    <button class="btn btn-outline" onclick="openNewSession()">＋ New Session</button>
+    <button class="btn btn-success" onclick="exportData()">↓ Export</button>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <span class="toolbar-label">Mark as:</span>
+  <button class="mark-btn active" data-type="cold_call" onclick="setActiveMark('cold_call', this)">
+    ❓ Cold Call
+  </button>
+  <button class="mark-btn" data-type="volunteer" onclick="setActiveMark('volunteer', this)">
+    🙋 Volunteer
+  </button>
+  <button class="mark-btn" data-type="whiteboard" onclick="setActiveMark('whiteboard', this)">
+    🪧 Whiteboard
+  </button>
+  <button class="mark-btn" data-type="written" onclick="setActiveMark('written', this)">
+    📝 Written
+  </button>
+  <button class="mark-btn" data-type="praise" onclick="setActiveMark('praise', this)">
+    ⭐ Praise
+  </button>
+  <div class="toolbar-divider"></div>
+  <button class="mark-btn" data-type="erase" onclick="setActiveMark('erase', this)">
+    ✕ Erase Last
+  </button>
+  <div class="toolbar-divider"></div>
+  <span class="toolbar-label">Session:</span>
+  <select class="session-select" id="session-select" onchange="switchSession()">
+    <option value="">—</option>
+  </select>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="grid-area">
+    <div class="grid-header">
+      <span class="grid-title" id="grid-subtitle">Click a student card to mark them</span>
+      <div class="grid-layout-btns">
+        <button class="layout-btn active" onclick="setLayout('auto', this)" title="Auto grid">⊞</button>
+        <button class="layout-btn" onclick="setLayout('seat', this)" title="Seating plan (6 cols)">▤</button>
+        <button class="layout-btn" onclick="setLayout('list', this)" title="Wide list">☰</button>
+      </div>
+    </div>
+    <div id="student-grid">
+      <div class="empty-state">
+        <h3>No class loaded yet</h3>
+        <p>Click <strong>Setup Class</strong> to add your students and start tracking.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <h3>📊 This Session</h3>
+      <div id="session-stats">
+        <p style="font-family:var(--font-hand);color:#aaa;font-size:14px;">No session active</p>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>🚨 Not Yet Reached</h3>
+      <div class="untouched-list" id="untouched-list">
+        <p style="font-family:var(--font-hand);color:#aaa;font-size:14px;">—</p>
+      </div>
+      <div class="coverage-bar"><div class="coverage-fill" id="coverage-fill" style="width:0%"></div></div>
+      <div class="coverage-text" id="coverage-text">Coverage: 0%</div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>📈 Participation History</h3>
+      <div class="history-bars" id="history-bars">
+        <p style="font-family:var(--font-hand);color:#aaa;font-size:14px;">No sessions yet</p>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>🔑 Legend</h3>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--cold-call)"></div> Cold Call</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--volunteer)"></div> Volunteer</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--whiteboard)"></div> Whiteboard</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--written)"></div> Written</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--praise)"></div> Praise</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>📓 Lesson Notes</h3>
+      <textarea class="notes-input" id="lesson-notes" placeholder="Jot notes here..." rows="4" oninput="saveNotes()"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ── SETUP MODAL ── -->
+<div class="modal-overlay" id="setup-modal">
+  <div class="modal">
+    <h2>✏️ Setup Class</h2>
+
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab('manual', this)">Type Names</button>
+      <button class="modal-tab" onclick="switchTab('csv', this)">Paste CSV</button>
+      <button class="modal-tab" onclick="switchTab('sample', this)">Load Sample</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-manual">
+      <label>Class Name</label>
+      <input type="text" id="class-name-input" placeholder="e.g. Year 10 English — Period 3">
+      <label>Student Names (one per line)</label>
+      <textarea class="name-list-input" id="names-manual" placeholder="Alice Johnson&#10;Bob Smith&#10;Charlie Brown&#10;..."></textarea>
+    </div>
+
+    <div class="tab-panel" id="tab-csv">
+      <label>Class Name</label>
+      <input type="text" id="class-name-csv" placeholder="e.g. Year 10 English — Period 3">
+      <label>Paste CSV (first column = name, or Name,Seat columns)</label>
+      <div class="csv-sample">Name,Seat<br>Alice Johnson,1<br>Bob Smith,2<br>...</div>
+      <textarea class="name-list-input" id="names-csv" placeholder="Paste CSV data here..."></textarea>
+      <div class="import-area" onclick="document.getElementById('csv-file').click()">
+        <p>📂 Or click to upload a .csv file</p>
+        <input type="file" id="csv-file" accept=".csv,.txt" style="display:none" onchange="loadCsvFile(event)">
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-sample">
+      <p style="font-family:var(--font-hand);font-size:15px;color:#555;margin-bottom:12px;">Load a sample class of 28 students to explore the app.</p>
+      <button class="btn btn-success" onclick="loadSampleClass()" style="width:100%;padding:10px;">Load Sample Year 10 English</button>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-grey" onclick="closeModal('setup-modal')">Cancel</button>
+      <button class="btn btn-accent" onclick="applySetup()">✓ Load Class</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── NEW SESSION MODAL ── -->
+<div class="modal-overlay" id="session-modal">
+  <div class="modal">
+    <h2>＋ New Session</h2>
+    <label>Session Label (e.g. "Lesson 4 – Macbeth")</label>
+    <input type="text" id="session-name-input" placeholder="Lesson 1">
+    <label>Date</label>
+    <input type="date" id="session-date-input">
+    <div class="modal-actions">
+      <button class="btn btn-grey" onclick="closeModal('session-modal')">Cancel</button>
+      <button class="btn btn-accent" onclick="createSession()">✓ Start Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── STUDENT DETAIL MODAL ── -->
+<div class="modal-overlay" id="student-modal">
+  <div class="modal">
+    <h2 id="student-modal-name">Student</h2>
+    <div id="student-modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-grey" onclick="closeModal('student-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── EXPORT MODAL ── -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <h2>↓ Export Data</h2>
+    <p style="font-family:var(--font-hand);font-size:15px;color:#666;margin-bottom:12px;">Copy the CSV below to paste into Excel or your markbook.</p>
+    <div class="export-preview" id="export-preview"></div>
+    <div class="modal-actions">
+      <button class="btn btn-grey" onclick="closeModal('export-modal')">Close</button>
+      <button class="btn btn-accent" onclick="copyExport()">📋 Copy to Clipboard</button>
+      <button class="btn btn-success" onclick="downloadExport()">↓ Download CSV</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────────────────
+let state = {
+  className: '',
+  students: [], // { id, name, seat }
+  sessions: [], // { id, label, date, marks: { studentId: [{type, timestamp}] } }
+  currentSessionId: null,
+  notes: {},    // { sessionId: string }
+};
+
+const MARK_TYPES = {
+  cold_call:  { label: 'Cold Call',  emoji: '❓', color: '#c84b31' },
+  volunteer:  { label: 'Volunteer',  emoji: '🙋', color: '#2d6a4f' },
+  whiteboard: { label: 'Whiteboard', emoji: '🪧', color: '#457b9d' },
+  written:    { label: 'Written',    emoji: '📝', color: '#7b2d8b' },
+  praise:     { label: 'Praise',     emoji: '⭐', color: '#c9851a' },
+};
+
+let activeMark = 'cold_call';
+
+// Persist state to localStorage
+const STORAGE_KEY = 'messy_markbook_v1';
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch(e) {}
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────
+loadState();
+renderAll();
+
+// ─── MARK SELECTION ────────────────────────────────────────────────────
+function setActiveMark(type, btn) {
+  activeMark = type;
+  document.querySelectorAll('.mark-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ─── STUDENT CARD CLICK ────────────────────────────────────────────────
+function handleCardClick(studentId, event) {
+  if (event.detail === 2) { // double-click → open detail
+    openStudentDetail(studentId);
+    return;
+  }
+  if (!state.currentSessionId) {
+    showToast('Start a session first!');
+    return;
+  }
+  const session = state.sessions.find(s => s.id === state.currentSessionId);
+  if (!session) return;
+
+  if (activeMark === 'erase') {
+    const marks = session.marks[studentId] || [];
+    if (marks.length) {
+      session.marks[studentId] = marks.slice(0, -1);
+      saveState();
+      renderStudentCard(studentId);
+      updateSidebar();
+      showToast('Mark removed');
+    }
+    return;
+  }
+
+  if (!session.marks[studentId]) session.marks[studentId] = [];
+  session.marks[studentId].push({ type: activeMark, timestamp: Date.now() });
+  saveState();
+  renderStudentCard(studentId);
+  updateSidebar();
+
+  const s = state.students.find(s => s.id === studentId);
+  const mt = MARK_TYPES[activeMark];
+  showToast(`${mt.emoji} ${s.name} — ${mt.label}`);
+}
+
+// ─── RENDER ALL ────────────────────────────────────────────────────────
+function renderAll() {
+  renderStudentGrid();
+  renderSessionSelect();
+  updateSidebar();
+  updateLessonTitle();
+  document.getElementById('lesson-notes').value =
+    (state.currentSessionId && state.notes[state.currentSessionId]) || '';
+}
+
+function updateLessonTitle() {
+  const el = document.getElementById('lesson-title-display');
+  if (state.className) {
+    const s = state.sessions.find(s => s.id === state.currentSessionId);
+    el.textContent = state.className + (s ? ` · ${s.label}` : '');
+  } else {
+    el.textContent = 'No class loaded';
+  }
+}
+
+// ─── STUDENT GRID ──────────────────────────────────────────────────────
+let currentLayout = 'auto';
+
+function setLayout(mode, btn) {
+  currentLayout = mode;
+  document.querySelectorAll('.layout-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const grid = document.getElementById('student-grid');
+  grid.className = '';
+  if (mode === 'seat') grid.classList.add('seat-view');
+  if (mode === 'list') grid.classList.add('list-view');
+}
+
+function renderStudentGrid() {
+  const grid = document.getElementById('student-grid');
+  grid.innerHTML = '';
+
+  if (!state.students.length) {
+    grid.innerHTML = `<div class="empty-state"><h3>No class loaded yet</h3><p>Click <strong>Setup Class</strong> to add students.</p></div>`;
+    return;
+  }
+
+  state.students.forEach(student => {
+    const card = buildStudentCard(student);
+    grid.appendChild(card);
+  });
+}
+
+function buildStudentCard(student) {
+  const div = document.createElement('div');
+  div.className = 'student-card';
+  div.id = `card-${student.id}`;
+  div.onclick = (e) => handleCardClick(student.id, e);
+  div.title = `Click: mark · Double-click: full history`;
+  populateCard(div, student);
+  return div;
+}
+
+function populateCard(div, student) {
+  const session = state.sessions.find(s => s.id === state.currentSessionId);
+  const currentMarks = session ? (session.marks[student.id] || []) : [];
+
+  // All-time marks
+  const allMarks = state.sessions.flatMap(s => s.marks[student.id] || []);
+  const totalCount = allMarks.length;
+
+  // Heat level (0-5)
+  const heatLevel = Math.min(5, Math.floor(totalCount / 2));
+  div.className = `student-card heat-${heatLevel}`;
+  if (currentMarks.length) div.classList.add('has-marks');
+
+  let html = `<div class="student-name">${student.name}</div>`;
+  if (student.seat) html += `<div class="student-seat">#${student.seat}</div>`;
+
+  html += `<div class="marks-area" id="marks-${student.id}">`;
+  currentMarks.forEach((m, i) => {
+    const mt = MARK_TYPES[m.type];
+    html += `<div class="mark-dot${i === currentMarks.length-1 ? ' new' : ''}" data-type="${m.type}">
+      ${mt.emoji}
+      <span class="tooltip">${mt.label}</span>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Tally bar (all sessions breakdown)
+  if (totalCount > 0) {
+    const counts = {};
+    allMarks.forEach(m => { counts[m.type] = (counts[m.type]||0)+1; });
+    html += `<div class="tally-bar">`;
+    Object.entries(counts).forEach(([type, count]) => {
+      const w = Math.round((count / totalCount) * 100);
+      html += `<div class="tally-segment" style="background:${MARK_TYPES[type].color};width:${w}%"></div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div class="engagement-score">${totalCount > 0 ? totalCount + '×' : ''}</div>`;
+
+  div.innerHTML = html;
+}
+
+function renderStudentCard(studentId) {
+  const div = document.getElementById(`card-${studentId}`);
+  if (!div) return;
+  const student = state.students.find(s => s.id === studentId);
+  populateCard(div, student);
+}
+
+// ─── SESSION MANAGEMENT ────────────────────────────────────────────────
+function renderSessionSelect() {
+  const sel = document.getElementById('session-select');
+  sel.innerHTML = '<option value="">Select session…</option>';
+  state.sessions.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = `${s.label} (${s.date})`;
+    if (s.id === state.currentSessionId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function switchSession() {
+  const val = document.getElementById('session-select').value;
+  state.currentSessionId = val || null;
+  saveState();
+  renderStudentGrid();
+  updateSidebar();
+  updateLessonTitle();
+  document.getElementById('lesson-notes').value =
+    (state.currentSessionId && state.notes[state.currentSessionId]) || '';
+}
+
+function openNewSession() {
+  if (!state.students.length) { showToast('Load a class first!'); return; }
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('session-date-input').value = today;
+  document.getElementById('session-name-input').value = `Lesson ${state.sessions.length + 1}`;
+  openModal('session-modal');
+}
+
+function createSession() {
+  const label = document.getElementById('session-name-input').value.trim() || `Lesson ${state.sessions.length+1}`;
+  const date = document.getElementById('session-date-input').value || new Date().toISOString().split('T')[0];
+  const id = 'sess_' + Date.now();
+  state.sessions.push({ id, label, date, marks: {} });
+  state.currentSessionId = id;
+  saveState();
+  closeModal('session-modal');
+  renderAll();
+  showToast(`Session "${label}" started!`);
+}
+
+// ─── SIDEBAR ───────────────────────────────────────────────────────────
+function updateSidebar() {
+  updateSessionStats();
+  updateUntouched();
+  updateHistoryBars();
+}
+
+function updateSessionStats() {
+  const el = document.getElementById('session-stats');
+  const session = state.sessions.find(s => s.id === state.currentSessionId);
+  if (!session) {
+    el.innerHTML = '<p style="font-family:var(--font-hand);color:#aaa;font-size:14px;">No session active</p>';
+    return;
+  }
+
+  const counts = {};
+  let total = 0;
+  Object.values(session.marks).forEach(marks => {
+    marks.forEach(m => {
+      counts[m.type] = (counts[m.type]||0)+1;
+      total++;
+    });
+  });
+
+  let html = `<div class="stat-row"><span class="stat-label">Total marks</span><span class="stat-val">${total}</span></div>`;
+  Object.entries(MARK_TYPES).forEach(([type, mt]) => {
+    if (counts[type]) {
+      html += `<div class="stat-row">
+        <span class="stat-label"><div class="stat-dot" style="background:${mt.color}"></div>${mt.label}</span>
+        <span class="stat-val">${counts[type]}</span>
+      </div>`;
+    }
+  });
+
+  el.innerHTML = html;
+}
+
+function updateUntouched() {
+  const list = document.getElementById('untouched-list');
+  const fill = document.getElementById('coverage-fill');
+  const text = document.getElementById('coverage-text');
+
+  const session = state.sessions.find(s => s.id === state.currentSessionId);
+  if (!session || !state.students.length) {
+    list.innerHTML = '<p style="font-family:var(--font-hand);color:#aaa;font-size:14px;">—</p>';
+    fill.style.width = '0%';
+    text.textContent = 'Coverage: 0%';
+    return;
+  }
+
+  const touched = new Set(Object.keys(session.marks).filter(k => session.marks[k].length > 0));
+  const untouched = state.students.filter(s => !touched.has(s.id));
+  const pct = Math.round((touched.size / state.students.length) * 100);
+
+  fill.style.width = pct + '%';
+  text.textContent = `Coverage: ${pct}% (${touched.size}/${state.students.length})`;
+
+  if (!untouched.length) {
+    list.innerHTML = '<p style="font-family:var(--font-hand);color:var(--accent2);font-size:14px;">✅ Everyone reached!</p>';
+    return;
+  }
+
+  list.innerHTML = untouched.map(s =>
+    `<span class="untouched-chip">${s.name.split(' ')[0]}</span>`
+  ).join('');
+}
+
+function updateHistoryBars() {
+  const el = document.getElementById('history-bars');
+  if (!state.sessions.length) {
+    el.innerHTML = '<p style="font-family:var(--font-hand);color:#aaa;font-size:14px;">No sessions yet</p>';
+    return;
+  }
+
+  const recent = state.sessions.slice(-8);
+  const maxTotal = Math.max(...recent.map(s =>
+    Object.values(s.marks).reduce((sum, m) => sum + m.length, 0)
+  ), 1);
+
+  el.innerHTML = recent.map(s => {
+    const total = Object.values(s.marks).reduce((sum, m) => sum + m.length, 0);
+    const h = Math.round((total / maxTotal) * 50);
+    const active = s.id === state.currentSessionId ? 'style="background:var(--accent)"' : '';
+    return `<div class="history-bar-wrap">
+      <div class="history-bar" ${active} style="height:${h}px" title="${s.label}: ${total} marks"></div>
+      <div class="history-bar-label">${s.label.replace('Lesson ','L')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── SETUP MODAL ───────────────────────────────────────────────────────
+function openSetupModal() { openModal('setup-modal'); }
+
+function applySetup() {
+  const activeTab = document.querySelector('.tab-panel.active').id;
+  let names = [];
+  let className = '';
+
+  if (activeTab === 'tab-manual') {
+    className = document.getElementById('class-name-input').value.trim();
+    const raw = document.getElementById('names-manual').value;
+    names = raw.split('\n').map(n => n.trim()).filter(Boolean);
+  } else if (activeTab === 'tab-csv') {
+    className = document.getElementById('class-name-csv').value.trim();
+    const raw = document.getElementById('names-csv').value;
+    names = parseCsv(raw);
+  }
+
+  if (!names.length) { showToast('Please enter at least one name.'); return; }
+
+  state.className = className || 'My Class';
+  state.students = names.map((n, i) => ({
+    id: 'stu_' + i + '_' + Date.now(),
+    name: typeof n === 'object' ? n.name : n,
+    seat: typeof n === 'object' ? n.seat : (i+1).toString(),
+  }));
+
+  // Reset sessions when class changes
+  state.sessions = [];
+  state.currentSessionId = null;
+  state.notes = {};
+
+  saveState();
+  closeModal('setup-modal');
+  renderAll();
+  showToast(`✓ Loaded ${state.students.length} students`);
+}
+
+function parseCsv(raw) {
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return [];
+  // Check if first line is a header
+  const firstCols = lines[0].split(',').map(c => c.trim().toLowerCase());
+  const hasHeader = firstCols.includes('name') || firstCols.includes('student');
+  const dataLines = hasHeader ? lines.slice(1) : lines;
+  return dataLines.map(line => {
+    const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+    if (cols.length === 1) return { name: cols[0], seat: '' };
+    const nameIdx = firstCols.indexOf('name') !== -1 ? firstCols.indexOf('name') : 0;
+    const seatIdx = firstCols.indexOf('seat') !== -1 ? firstCols.indexOf('seat') : 1;
+    return { name: cols[nameIdx] || cols[0], seat: cols[seatIdx] || '' };
+  }).filter(s => s.name);
+}
+
+function loadCsvFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById('names-csv').value = e.target.result;
+  };
+  reader.readAsText(file);
+}
+
+function loadSampleClass() {
+  const sampleNames = [
+    'Amara Osei', 'Ben Whitfield', 'Chloe Nakamura', 'Daniel Ferreira',
+    'Elena Russo', 'Finn McCarthy', 'Grace Huang', 'Harry Patel',
+    'Isla Morrison', 'James Okonkwo', 'Kayla Thompson', 'Liam Chen',
+    'Maya Johansson', 'Noah Williams', 'Olivia Santos', 'Patrick Byrne',
+    'Quinn Delacroix', 'Rosa Medina', 'Samuel Obi', 'Tara Sullivan',
+    'Usman Malik', 'Vera Petrov', 'Will Harrison', 'Xena Park',
+    'Yasmin Al-Rashid', 'Zoe Campbell', 'Aaron Dube', 'Beth Landers'
+  ];
+
+  state.className = 'Year 10 English — Period 3';
+  state.students = sampleNames.map((name, i) => ({
+    id: 'stu_' + i, name, seat: (i+1).toString()
+  }));
+  state.sessions = [];
+  state.currentSessionId = null;
+  state.notes = {};
+
+  saveState();
+  closeModal('setup-modal');
+  renderAll();
+  showToast(`✓ Sample class loaded — ${sampleNames.length} students`);
+}
+
+// ─── STUDENT DETAIL ────────────────────────────────────────────────────
+function openStudentDetail(studentId) {
+  const student = state.students.find(s => s.id === studentId);
+  if (!student) return;
+
+  document.getElementById('student-modal-name').textContent = `📋 ${student.name}`;
+
+  const allSessions = state.sessions.filter(s =>
+    s.marks[studentId] && s.marks[studentId].length > 0
+  );
+
+  const allMarks = allSessions.flatMap(s => s.marks[studentId] || []);
+  const counts = {};
+  allMarks.forEach(m => { counts[m.type] = (counts[m.type]||0)+1; });
+
+  let html = `<div style="margin-bottom:12px">`;
+  html += `<p style="font-family:var(--font-hand);font-size:15px;color:#666;">
+    Total interactions: <strong>${allMarks.length}</strong> across <strong>${allSessions.length}</strong> session(s)
+  </p>`;
+  html += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">`;
+  Object.entries(counts).forEach(([type, count]) => {
+    const mt = MARK_TYPES[type];
+    html += `<span style="background:${mt.color};color:white;padding:3px 10px;border-radius:10px;font-family:var(--font-hand);font-size:14px">${mt.emoji} ${mt.label}: ${count}</span>`;
+  });
+  html += `</div></div>`;
+
+  html += `<div class="student-history">`;
+  if (!allSessions.length) {
+    html += `<p style="font-family:var(--font-hand);color:#aaa">No marks recorded yet.</p>`;
+  } else {
+    [...allSessions].reverse().forEach(s => {
+      const marks = s.marks[studentId] || [];
+      html += `<div class="session-entry">
+        <div class="session-entry-date">${s.label} — ${s.date}</div>
+        <div class="session-entry-marks">
+          ${marks.map(m => {
+            const mt = MARK_TYPES[m.type];
+            return `<span class="mark-pill" style="background:${mt.color}">${mt.emoji} ${mt.label}</span>`;
+          }).join('')}
+        </div>
+      </div>`;
+    });
+  }
+  html += `</div>`;
+
+  document.getElementById('student-modal-body').innerHTML = html;
+  openModal('student-modal');
+}
+
+// ─── NOTES ─────────────────────────────────────────────────────────────
+function saveNotes() {
+  if (state.currentSessionId) {
+    state.notes[state.currentSessionId] = document.getElementById('lesson-notes').value;
+    saveState();
+  }
+}
+
+// ─── EXPORT ────────────────────────────────────────────────────────────
+function exportData() {
+  if (!state.students.length) { showToast('No data to export'); return; }
+
+  const sessionHeaders = state.sessions.map(s => `"${s.label} (${s.date})"`).join(',');
+  let csv = `Student,Seat,Total,${sessionHeaders}\n`;
+
+  state.students.forEach(student => {
+    const total = state.sessions.reduce((sum, s) => sum + (s.marks[student.id]||[]).length, 0);
+    const sessionCols = state.sessions.map(s => {
+      const marks = (s.marks[student.id]||[]);
+      return `"${marks.map(m => MARK_TYPES[m.type].label).join('; ')}"`;
+    }).join(',');
+    csv += `"${student.name}","${student.seat}",${total},${sessionCols}\n`;
+  });
+
+  document.getElementById('export-preview').textContent = csv;
+  openModal('export-modal');
+}
+
+function copyExport() {
+  const text = document.getElementById('export-preview').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'));
+}
+
+function downloadExport() {
+  const text = document.getElementById('export-preview').textContent;
+  const blob = new Blob([text], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `markbook-${state.className.replace(/\s+/g,'-')}.csv`;
+  a.click();
+  showToast('Downloaded!');
+}
+
+// ─── MODAL HELPERS ─────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.modal-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── TOAST ─────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Keyboard shortcut: 1-5 to switch mark type, E to erase
+document.addEventListener('keydown', e => {
+  const keys = { '1': 'cold_call', '2': 'volunteer', '3': 'whiteboard', '4': 'written', '5': 'praise', 'e': 'erase', 'E': 'erase' };
+  if (keys[e.key] && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+    const type = keys[e.key];
+    const btn = document.querySelector(`.mark-btn[data-type="${type}"]`);
+    if (btn) setActiveMark(type, btn);
+  }
+});
+</script>
+</body>
+</html>
